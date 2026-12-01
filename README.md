@@ -96,6 +96,79 @@ I fixed two bugs in `calc.py`, and `pytest -q` now passes (2 passed).
 
 Note the first command: the model added `| head -50` on its own, because the `run_command` description says output is truncated at 5000 characters.
 
+## Eval
+
+Two kinds of measurement, for two different questions.
+
+| | `tests/` (pytest) | `eval/` (benchmark) |
+|---|---|---|
+| Question | Is my code correct? | Is the agent good at coding tasks? |
+| Model | `FakeBrain`, no network | Real Claude / Sarashina |
+| Output | pass / fail | a score table |
+| Cost | 0.1 s | seconds to minutes per task, API tokens |
+
+### Offline eval
+
+One directory per task under `eval/tasks/`:
+
+```
+eval/tasks/01_fix_bug/
+  calc.py            starting code (buggy)
+  task.md            the prompt the agent gets
+  hidden_tests/      the answer key; the agent never sees it
+```
+
+`eval/run.py` is a tiny SWE-bench-style harness. For each task and brain it copies the task
+to a temp dir **without** `hidden_tests/`, runs an act-mode `Agent` on `task.md`, then copies
+the hidden tests in and runs `pytest`. Each run records:
+
+- `pass`: did the hidden tests pass
+- `calls`: how many tool calls the agent made (shorter path = fewer wrong turns)
+- `tokens`: input + output tokens summed over every API call (what the task costs)
+- `sec`: wall time
+
+```bash
+PYTHONPATH=. python eval/run.py            # both brains
+PYTHONPATH=. python eval/run.py claude     # one brain
+```
+
+Results are saved to `eval/results/<timestamp>.json` so a prompt or model change can be
+compared against the previous run.
+
+| task | brain | pass | calls | tokens | sec |
+|---|---|---|---|---|---|
+| 01_fix_bug | claude | True | 6 | 9415 | 7.0 |
+| 01_fix_bug | sarashina | True | 9 | 15209 | 24.3 |
+
+Both solve the task; the cost columns are what separate them. Sarashina wrote a PLAN.md
+first even in act mode, which is the extra tool calls.
+
+Not built, but how it would connect: the official SWE-bench harness takes a JSONL of
+`instance_id` + `model_patch`. A driver would clone each instance, run this `Agent` on
+`problem_statement` with cwd in the clone, and collect `git diff` as the patch.
+
+### Online eval (design only)
+
+Hidden tests answer "does it run"; only users answer "is it good code". Nanocode has no
+users, so this is the design, not code. Three layers, from fast-and-noisy to slow-and-true:
+
+| Layer | Signal | Where it comes from |
+|---|---|---|
+| At task end | completion rate, tokens, tool calls, tool error rate | the agent's own log, same fields as `eval/run.py` |
+| Minutes later | **acceptance rate** (user keeps the change), re-edit ratio, retry rate | `git diff` hash at task end vs. the user's next commit |
+| Days later | revert rate, bugs traced back to agent commits | git history, agent commits tagged with a `Co-authored-by` trailer |
+
+The collection point is git, not the agent: users vote with what they commit.
+
+Comparing versions: every log line carries a version (prompt, model, tool descriptions).
+Small user base: before/after plus a weekly hand review of 10 random transcripts.
+Large user base: A/B by session, primary metric acceptance rate, guardrails token cost
+and revert rate.
+
+The loop back: tasks that users reverted or heavily re-edited become new entries in
+`eval/tasks/`, with the user's final version as the basis for the hidden tests. Offline
+passes that fail online mean the hidden tests are too loose. The two sides calibrate each other.
+
 ## Develop log
 
 | Develop Step | State | What it added | What I Did |
@@ -109,7 +182,7 @@ Note the first command: the model added `| head -50` on its own, because the `ru
 | 07 | done | Plan mode: a read-only mode that blocks `write_file` until the user approves | Safety by menu, not by prompt: in plan mode the agent removes `write_file` from the tool list sent to the model and adds a `write_plan` tool, so the model physically cannot write code; `/mode act` restores the full menu. |
 | 08 | done | Codebase context: `ListFiles`, `SearchCodebase`; context-window tracking via `usage.input_tokens` against a per-model limit, compaction when near the limit | `list_files` and `search_codebase` let the model find files itself; `last_input_tokens` from the API usage block is checked against `context_limit` and at 75% the history is summarized into one user message |
 | 09 | done | `RunCommand` tool: run tests, feed stdout/stderr back into the loop | `run_command` returns STDOUT, STDERR and exit code (30s timeout, 5000-char truncation) so the model can run `pytest`, read the failure and fix it in one turn; `edit_file` replaces one exact match instead of rewriting the whole file; plan mode hides tools by a `plan_safe` flag; a failed compaction is caught and the turn continues. Live check: broken `calc.py` fixed and verified in 3 tool calls. |
-| 10 | next | Eval: task set from a scratch repo with hidden tests, run the agent per task, record pass/fail, iterations, tokens | |
+| 10 | done | Eval: `eval/run.py` runs the agent on tasks with hidden tests and records pass, tool calls, tokens, time; online eval written as a design | Offline eval is a mini SWE-bench harness: copy the task without the answer key, run the agent, grade with the hidden tests. Pass rate alone can't separate two brains that both pass, so cost columns matter. Online eval collects from git, not from the agent: acceptance, re-edit and revert rates, with failed cases flowing back into the offline task set. |
 
 ## License
 
