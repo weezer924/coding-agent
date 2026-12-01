@@ -1,0 +1,20 @@
+[
+  {
+    "task": "01_fix_bug",
+    "brain": "claude",
+    "passed": true,
+    "seconds": 7.0,
+    "tool_calls": 6,
+    "tokens": 9415,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-iuy9pqyh"
+  },
+  {
+    "task": "01_fix_bug",
+    "brain": "sarashina",
+    "passed": true,
+    "seconds": 24.3,
+    "tool_calls": 9,
+    "tokens": 15209,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-5b8xqjrz"
+  }
+]
