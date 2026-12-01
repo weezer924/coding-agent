@@ -1,9 +1,11 @@
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -51,9 +53,40 @@ def run_task(task_dir, brain_name):
         "brain": brain_name,
         "passed": passed,
         "seconds": round(seconds, 1),
+        "tool_calls": agent.tool_calls,
+        "tokens": agent.total_tokens,
         "workdir": workdir,
     }
 
 
+def main(brains=("claude", "sarashina")):
+    here = os.path.dirname(os.path.abspath(__file__))
+    tasks_dir = os.path.join(here, "tasks")
+    task_dirs = sorted(
+        os.path.join(tasks_dir, d) for d in os.listdir(tasks_dir)
+        if os.path.isdir(os.path.join(tasks_dir, d))
+    )
+
+    rows = []
+    for task_dir in task_dirs:
+        for brain_name in brains:
+            print(f"\n=== {os.path.basename(task_dir)} / {brain_name} ===")
+            rows.append(run_task(task_dir, brain_name))
+
+    print(f"\n{'task':<18}{'brain':<11}{'pass':<6}{'calls':<7}{'tokens':<9}{'sec':<6}")
+    for r in rows:
+        print(f"{r['task']:<18}{r['brain']:<11}{str(r['passed']):<6}"
+              f"{r['tool_calls']:<7}{r['tokens']:<9}{r['seconds']:<6}")
+    for brain_name in brains:
+        mine = [r for r in rows if r["brain"] == brain_name]
+        print(f"{brain_name}: {sum(r['passed'] for r in mine)}/{len(mine)} passed")
+
+    os.makedirs(os.path.join(here, "results"), exist_ok=True)
+    out = os.path.join(here, "results", datetime.now().strftime("%Y%m%d-%H%M") + ".json")
+    with open(out, "w") as f:
+        json.dump(rows, f, indent=2)
+    print(f"saved {out}")
+
+
 if __name__ == "__main__":
-    print(run_task("eval/tasks/01_fix_bug", "claude"))
+    main(sys.argv[1:] or ("claude", "sarashina"))

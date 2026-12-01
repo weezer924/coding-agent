@@ -20,6 +20,8 @@ class Agent:
         self.context = ToolContext(memory=memory)
         self.memory = memory
         self.mode = mode
+        self.tool_calls = 0
+        self.total_tokens = 0
         self.brain.tools = self._tools_for_mode()
         self.brain.system = self._build_system_prompt()
 
@@ -127,6 +129,8 @@ class Agent:
                 self.conversation = self.conversation[:start]
                 return f"Error: {e}"
 
+            self.total_tokens += self.brain.last_total_tokens
+
             if self.brain.last_input_tokens > self.brain.context_limit * 0.75:
                 try:
                     self._compact_conversation()
@@ -152,6 +156,7 @@ class Agent:
                     )
                 else:
                     execute_result = self._execute_tool(call.name, call.args)
+                self.tool_calls += 1
                 tool_call_results.append(
                     {
                         "type": "tool_result",

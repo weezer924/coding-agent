@@ -54,6 +54,7 @@ class Brain:
 
     context_limit = 200_000
     last_input_tokens = 0
+    last_total_tokens = 0
 
     def think(self, conversation):
         """Process conversation, return Thought."""
@@ -124,7 +125,9 @@ class ClaudeBrain(Brain):
 
         body = resp.json()
         self.last_usage = body.get("usage")
-        self.last_input_tokens = (self.last_usage or {}).get("input_tokens", 0)
+        usage = self.last_usage or {}
+        self.last_input_tokens = usage.get("input_tokens", 0)
+        self.last_total_tokens = self.last_input_tokens + usage.get("output_tokens", 0)
         return self._parse_response(body["content"])
 
 
@@ -260,7 +263,9 @@ class SarashinaBrain(Brain):
 
         body = resp.json()
         self.last_usage = body.get("usage")
-        self.last_input_tokens = (self.last_usage or {}).get("prompt_tokens", 0)
+        usage = self.last_usage or {}
+        self.last_input_tokens = usage.get("prompt_tokens", 0)
+        self.last_total_tokens = self.last_input_tokens + usage.get("completion_tokens", 0)
         message = body["choices"][0]["message"]
         return self._parse_response(self._to_blocks(message))
 

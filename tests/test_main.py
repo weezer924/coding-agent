@@ -17,6 +17,7 @@ class FakeBrain:
     """Fake brain for testing - returns predictable responses."""
     context_limit = 200_000
     last_input_tokens = 0
+    last_total_tokens = 0
 
     def __init__(self, responses=None, memory=None, tools=None):
         self.memory = memory
