@@ -1,0 +1,92 @@
+[
+  {
+    "task": "01_fix_bug",
+    "brain": "claude",
+    "passed": true,
+    "seconds": 9.1,
+    "tool_calls": 7,
+    "tokens": 12066,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-7h3jd63k"
+  },
+  {
+    "task": "01_fix_bug",
+    "brain": "sarashina",
+    "passed": true,
+    "seconds": 32.7,
+    "tool_calls": 12,
+    "tokens": 22020,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-reqg83k0"
+  },
+  {
+    "task": "02_add_function",
+    "brain": "claude",
+    "passed": true,
+    "seconds": 6.0,
+    "tool_calls": 4,
+    "tokens": 6404,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-inqygk2v"
+  },
+  {
+    "task": "02_add_function",
+    "brain": "sarashina",
+    "passed": true,
+    "seconds": 8.6,
+    "tool_calls": 3,
+    "tokens": 4387,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-cf0rsyzq"
+  },
+  {
+    "task": "03_change_api",
+    "brain": "claude",
+    "passed": true,
+    "seconds": 9.1,
+    "tool_calls": 11,
+    "tokens": 15804,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-yyn7d16b"
+  },
+  {
+    "task": "03_change_api",
+    "brain": "sarashina",
+    "passed": true,
+    "seconds": 48.1,
+    "tool_calls": 16,
+    "tokens": 37966,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-s1n8btuw"
+  },
+  {
+    "task": "04_from_scratch",
+    "brain": "claude",
+    "passed": true,
+    "seconds": 7.9,
+    "tool_calls": 5,
+    "tokens": 9747,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-2fdm10hc"
+  },
+  {
+    "task": "04_from_scratch",
+    "brain": "sarashina",
+    "passed": true,
+    "seconds": 54.6,
+    "tool_calls": 10,
+    "tokens": 23726,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-mlsgjozh"
+  },
+  {
+    "task": "05_vague",
+    "brain": "claude",
+    "passed": true,
+    "seconds": 9.3,
+    "tool_calls": 7,
+    "tokens": 13094,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-m6g82il9"
+  },
+  {
+    "task": "05_vague",
+    "brain": "sarashina",
+    "passed": true,
+    "seconds": 10.1,
+    "tool_calls": 4,
+    "tokens": 5826,
+    "workdir": "/var/folders/6m/85npm81s4dvcx96dvz1qp1hw0000gn/T/nanocode-eval-j9b83jl3"
+  }
+]

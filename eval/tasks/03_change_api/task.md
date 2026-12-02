@@ -1,0 +1,1 @@
+Prices are always shown in dollars. Let format_price take a currency symbol as a second argument, and let the invoice functions take one too and pass it on. Calls that give no currency should still show `$`.

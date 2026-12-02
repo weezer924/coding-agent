@@ -137,11 +137,29 @@ compared against the previous run.
 
 | task | brain | pass | calls | tokens | sec |
 |---|---|---|---|---|---|
-| 01_fix_bug | claude | True | 6 | 9415 | 7.0 |
-| 01_fix_bug | sarashina | True | 9 | 15209 | 24.3 |
+| 01_fix_bug | claude | True | 7 | 12066 | 9.1 |
+| 01_fix_bug | sarashina | True | 12 | 22020 | 32.7 |
+| 02_add_function | claude | True | 4 | 6404 | 6.0 |
+| 02_add_function | sarashina | True | 3 | 4387 | 8.6 |
+| 03_change_api | claude | True | 11 | 15804 | 9.1 |
+| 03_change_api | sarashina | True | 16 | 37966 | 48.1 |
+| 04_from_scratch | claude | True | 5 | 9747 | 7.9 |
+| 04_from_scratch | sarashina | True | 10 | 23726 | 54.6 |
+| 05_vague | claude | True | 7 | 13094 | 9.3 |
+| 05_vague | sarashina | True | 4 | 5826 | 10.1 |
 
-Both solve the task; the cost columns are what separate them. Sarashina wrote a PLAN.md
-first even in act mode, which is the extra tool calls.
+What each task checks:
+
+| task | type | what it checks |
+|---|---|---|
+| 01_fix_bug | fix a bug | find and fix wrong behaviour in one file |
+| 02_add_function | add a function | put the new function in the right one of two files |
+| 03_change_api | change a signature | update the callers too, and keep the old calls working |
+| 04_from_scratch | empty folder | build and check a module with nothing to copy from |
+| 05_vague | vague request | follow the naming and return conventions already in the code |
+
+Both brains pass all 5 (one run each), so the pass rate does not separate them; the cost
+columns do. Sarashina uses 2 to 2.5 times the tokens on 01, 03 and 04, and fewer on 02 and 05.
 
 Not built, but how it would connect: the official SWE-bench harness takes a JSONL of
 `instance_id` + `model_patch`. A driver would clone each instance, run this `Agent` on
